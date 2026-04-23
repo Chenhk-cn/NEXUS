@@ -4,6 +4,8 @@
 
 NEXUS 是一款桌面端核截面数据检索与可视化工具，用于查询、对比和导出 IAEA EXFOR（实验）与 ENDF（评价）数据库中的核反应截面数据。
 
+NEXUS is a desktop-based nuclear cross-section data retrieval and visualization tool for querying, comparing, and exporting nuclear reaction cross-section data from the IAEA EXFOR (experimental) and ENDF (evaluated) databases.
+
 ## 功能特性
 
 - **单反应检索** — 输入靶核、反应道、物理量，检索 EXFOR 实验数据或 ENDF 评价数据
