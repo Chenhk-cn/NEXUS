@@ -51,6 +51,12 @@ class SingleResultPage(QWidget):
         self.error_compare_btn.clicked.connect(self._show_error_comparison)
         toolbar.addWidget(self.error_compare_btn)
 
+        self.export_ref_btn = QPushButton("导出文献")
+        self.export_ref_btn.setObjectName("exportRefBtn")
+        self.export_ref_btn.setToolTip("导出选中数据的文献引用信息")
+        self.export_ref_btn.clicked.connect(self._export_references)
+        toolbar.addWidget(self.export_ref_btn)
+
         self.search_info_label = QLabel("")
         self.search_info_label.setStyleSheet("color: #666;")
         toolbar.addWidget(self.search_info_label)
@@ -159,11 +165,13 @@ class SingleResultPage(QWidget):
         # Init plot manager
         self.plot_manager = PlotManager(self.canvas)
 
-    def start_search(self, target: str, reaction: str, quantity: str):
+    def start_search(self, target: str, reaction: str, quantity: str,
+                     ai_enabled: bool = False):
         """Start searching for data."""
         self._target = target
         self._reaction = reaction
         self._quantity = quantity
+        self._ai_enabled = ai_enabled
 
         self.search_info_label.setText(f"搜索: {target} + {reaction} → {quantity}")
         self.back_btn.setEnabled(False)
@@ -200,7 +208,8 @@ class SingleResultPage(QWidget):
         self._pending_endf_count = 0
 
         # Start experiment search
-        self.exp_worker = ExperimentSearchWorker(target, reaction, quantity)
+        self.exp_worker = ExperimentSearchWorker(target, reaction, quantity,
+                                                  ai_enabled=self._ai_enabled)
         self.exp_worker.search_finished.connect(self._on_exp_finished)
         self.exp_worker.search_error.connect(self._on_search_error)
         self.exp_worker.finished.connect(self._on_one_thread_finished)
@@ -521,6 +530,54 @@ class SingleResultPage(QWidget):
                 self.custom_data.append(data)
                 self._update_plot()
                 self._update_table()
+
+    # ── Export References ───────────────────────────────────────────────
+
+    def _export_references(self):
+        """Export literature references for selected experimental datasets."""
+        from core.ref_exporter import generate_bibtex, generate_txt
+
+        selected_items = []
+        for data_id, info in self.selected_data.items():
+            if info['selected']:
+                selected_items.append(info['data'])
+
+        if not selected_items:
+            QMessageBox.information(self, "提示", "请先勾选至少一组实验数据")
+            return
+
+        formats = [
+            ("BibTeX文件 (*.bib)", "bib"),
+            ("文本参考文献 (*.txt)", "txt"),
+        ]
+        file_filter = ";;".join([f[0] for f in formats])
+        file_path, selected_filter = QFileDialog.getSaveFileName(
+            self, "导出文献引用", "references", file_filter)
+
+        if not file_path:
+            return
+
+        ext = "bib"
+        for name, e in formats:
+            if name == selected_filter:
+                ext = e
+                break
+
+        if not file_path.lower().endswith(f'.{ext}'):
+            file_path = f"{file_path}.{ext}"
+
+        try:
+            if ext == "bib":
+                content = generate_bibtex(selected_items)
+            else:
+                content = generate_txt(selected_items)
+
+            with open(file_path, 'w', encoding='utf-8') as f:
+                f.write(content)
+
+            QMessageBox.information(self, "导出成功", f"文献引用已导出到:\n{file_path}")
+        except Exception as e:
+            QMessageBox.warning(self, "导出失败", f"导出时出错:\n{str(e)}")
 
     # ── Error Comparison ───────────────────────────────────────────────
 

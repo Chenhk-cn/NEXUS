@@ -51,7 +51,24 @@ class DataItemWidget(QWidget):
             )
         else:
             doi = self.data.get('doi', '')
-            doi_html = f'<a href="https://doi.org/{doi}" style="color: blue;">{doi}</a>' if doi else '-'
+            ai_enriched = self.data.get('ai_enriched', False)
+            ai_confidence = self.data.get('ai_confidence', '')
+
+            if doi:
+                doi_html = f'<a href="https://doi.org/{doi}" style="color: blue;">{doi}</a>'
+                if ai_enriched:
+                    conf_colors = {'high': '#4CAF50', 'medium': '#FF9800', 'low': '#F44336'}
+                    conf_labels = {'high': '高', 'medium': '中', 'low': '低'}
+                    color = conf_colors.get(ai_confidence, '#999')
+                    label = conf_labels.get(ai_confidence, '未知')
+                    doi_html = (
+                        f'{doi_html} '
+                        f'<span style="color:{color}; font-size:10px;">'
+                        f'[AI,{label}]</span>'
+                    )
+            else:
+                doi_html = '-'
+
             info_text = (
                 f"<b>ID:</b> {self.data.get('id', 'N/A')}<br>"
                 f"<b>年份:</b> {self.data.get('year', 'N/A')} | "

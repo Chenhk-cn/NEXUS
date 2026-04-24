@@ -6,3 +6,6 @@ __pycache__/
 dist/
 build/
 .eggs/
+
+# AI API config (contains sensitive API keys)
+nexus_ai_config.json

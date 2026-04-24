@@ -64,6 +64,8 @@ class Application(QApplication):
         single_search = SingleSearchPage()
         single_search.back_requested.connect(self._go_mode_select)
         single_search.search_requested.connect(self._go_single_result)
+        single_search.ai_enabled_changed.connect(self._on_ai_enabled_changed)
+        self._ai_enabled = single_search.ai_checkbox.isChecked()
         self._add_page('single_search', single_search)
 
         # Multi search
@@ -120,6 +122,9 @@ class Application(QApplication):
     def _go_single_search(self):
         self._navigate('single_search')
 
+    def _on_ai_enabled_changed(self, enabled: bool):
+        self._ai_enabled = enabled
+
     def _go_single_result(self, target: str, reaction: str, quantity: str):
         # Destroy old result page and create a fresh one
         self._remove_page('single_result')
@@ -129,7 +134,7 @@ class Application(QApplication):
         page.back_requested.connect(self._go_single_search)
         self._add_page('single_result', page)
 
-        page.start_search(target, reaction, quantity)
+        page.start_search(target, reaction, quantity, ai_enabled=self._ai_enabled)
         self._navigate('single_result')
 
     def _go_multi_search(self):
