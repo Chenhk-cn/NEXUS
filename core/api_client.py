@@ -7,7 +7,7 @@ All components should use ApiClient.instance() instead of creating new instances
 import warnings
 warnings.filterwarnings('ignore', category=Warning)
 
-import requests
+import cloudscraper
 import re
 from typing import List, Dict, Tuple
 from urllib.parse import quote
@@ -28,9 +28,9 @@ class ApiClient:
         return cls._instance
 
     def __init__(self):
-        self.session = requests.Session()
+        self.session = cloudscraper.create_scraper()
         self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            'User-Agent': 'NEXUS/1.0 (Nuclear EXFOR/ENDF Xplorer)',
             'Accept': 'application/json',
             'Accept-Language': 'en-US,en;q=0.9',
         })
@@ -90,7 +90,7 @@ class ApiClient:
                     'total_pages': 1,
                 }
 
-            elif response.status_code == 500:
+            elif response.status_code in (500, 403):
                 return self._search_x4list_fallback(
                     target, reaction_clean, quantity.upper(), page, include_table)
             else:
